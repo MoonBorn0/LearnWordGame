@@ -1,9 +1,15 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "learnwordgame-academy",
+  "main": "./worker/index.mjs",
+  "ratelimits": [
+    { "name": "SYNC_LIMIT", "namespace_id": "801461", "simple": { "limit": 20, "period": 60 } }
+  ],
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
+    "run_worker_first": ["/api/*"],
+    "binding": "ASSETS",
     "not_found_handling": "single-page-application"
   }
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, TextInput, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, Stack } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
@@ -12,6 +12,8 @@ import { engineering, type Word } from '@/lib/engineering';
 import { bands, placement, balancedQuiz, curriculum, progress, retainLevels, type History } from '@/lib/levels';
 
 import { record, dueItems } from '@/lib/review';
+
+import { getCloudFeatures, syncProgress, createSyncCode } from '@/lib/sync';
 
 const paths = curriculum(english, engineering);
 
@@ -55,6 +57,11 @@ export default function Academy() {
 
 function Workspace({ storageKey }: { storageKey: string }) {
   const { isAuthenticated } = useAuth();
+  const [syncing, setSyncing] = useState(false);
+  const [features, setFeatures] = useState({ sync: false, ai: false });
+  useEffect(() => {
+    if (Platform.OS === 'web') getCloudFeatures().then(setFeatures);
+  }, []);
   const [track, setTrack] = useState(0);
   const [chosen, setChosen] = useState<number>();
   const [deck, setDeck] = useState<Word[]>();
@@ -151,11 +158,13 @@ function Workspace({ storageKey }: { storageKey: string }) {
     <ScrollView key={deck ? 'cards' : game ? game.done ? 'result' : game.index : 'menu'} contentContainerStyle={s.page}>
       <View style={s.row}>
         <Text style={[t.label, { color: p.accent }]}>LEARNWORD  /  AKADEMİ</Text>
-        <Action label={game || deck ? 'Konular' : 'Kelime oyunu'} onPress={() => deck ? setDeck(undefined) : game ? setGame(undefined)
+        <Action label={syncing ? 'Geri' : game || deck ? 'Konular' : 'Kelime oyunu'} onPress={() => syncing ? setSyncing(false) : deck ? setDeck(undefined) : game ? setGame(undefined)
           : router.replace(isAuthenticated ? '/home' : '/login')} />
       </View>
       {error && <Text style={s.body}>Cihaz kaydına erişilemedi. İlerlemen kaybolabilir.</Text>}
-      {!ready ? <Text style={s.body}>Yükleniyor…</Text> : deck ? (
+      {!ready ? <Text style={s.body}>Yükleniyor…</Text> : syncing ? (
+        <CloudPanel history={history} save={data => setHistory(current => retainLevels(paths, { ...current, ...data }))} />
+      ) : deck ? (
         <Flashcards words={deck} test={() => {
           setDeck(undefined);
           start(deck[0].topic, deck);
@@ -216,6 +225,7 @@ function Workspace({ storageKey }: { storageKey: string }) {
             <Ionicons name="chevron-forward" color={p.accent} size={18} />
           </Pressable>;
         })}
+        {features.sync && <Action label="Cihazları eşitle" onPress={() => setSyncing(true)} />}
         <Text style={s.body}>Konu çalışmalarında açıklamayı hemen görürsün. Tamamlanan turlarda her sorunun son sonucu bu cihazda saklanır.</Text>
       </> : game.done ? <>
         <Text style={s.title}>{game.title} · Sonuç</Text>
@@ -263,6 +273,31 @@ function Workspace({ storageKey }: { storageKey: string }) {
       </>}
     </ScrollView>
   </SafeAreaView>;
+}
+
+function CloudPanel({ history, save }: { history: History; save: (data: History) => void }) {
+  const [code, setCode] = useState('');
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  async function sync() {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const merged = await syncProgress(code, history);
+      save(merged);
+      setMessage('İlerleme eşitlendi. Diğer cihazda aynı kodla eşitle.');
+    } catch (e) { setMessage(e instanceof Error ? e.message : 'Eşitleme hatası'); }
+    finally { setBusy(false); }
+  }
+  return <View style={s.panel}>
+    <Text style={s.title}>Cihazları eşitle</Text>
+    <Text style={s.body}>Kodu şifre gibi sakla. Bu kodu bilenler ilerlemeni okuyabilir ve değiştirebilir. Kod burada saklanmaz. Eşitleme iki cihazın çalışma geçmişini birleştirir.</Text>
+    <TextInput style={[s.body, s.topic]} accessibilityLabel="Eşleştirme kodu" value={code} editable={!busy}
+      autoCapitalize="none" autoCorrect={false} onChangeText={setCode} placeholder="64 karakterlik kod" placeholderTextColor={p.textMuted} />
+    {!code && <Action label="Yeni kod oluştur" onPress={() => setCode(createSyncCode())} />}
+    <Action primary label={busy ? 'Eşitleniyor…' : 'Şimdi eşitle'} onPress={sync} />
+    <Text style={s.body}>{message}</Text>
+  </View>;
 }
 
 function Flashcards({ words, test }: { words: Word[]; test: () => void }) {
