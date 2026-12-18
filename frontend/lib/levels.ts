@@ -20,12 +20,12 @@ const erasmus = [
 ];
 
 const professional = [
-  ['Kod ve arayüz', 'Programlama ve kod okuma', 'Arayüz ve kullanıcı deneyimi'],
-  ['Günlük iş akışı', 'Toplantı ve yazışmalar', 'Dokümantasyon ve sürümler'],
-  ['Ekip içinde geliştirme', 'Ekip ve proje yönetimi', 'Git ve kod inceleme'],
-  ['Veri ve ağ', 'Veritabanı ve SQL', 'Ağ ve veri aktarımı'],
-  ['Üretim sorunları', 'Hata ayıklama ve test', 'API ve canlı ortam'],
-  ['Mimari ve operasyon', 'Bulut ve DevOps', 'Mimari ve tasarım'],
+  ['Kod ve arayüz', 'Programlama ve kod okuma', 'Arayüz ve kullanıcı deneyimi', 'Dosyalar ve klasörler'],
+  ['Günlük iş akışı', 'Toplantı ve yazışmalar', 'Dokümantasyon ve sürümler', 'Hesap ve kullanıcı desteği'],
+  ['Ekip içinde geliştirme', 'Ekip ve proje yönetimi', 'Git ve kod inceleme', 'Çevik ekip çalışması'],
+  ['Veri ve ağ', 'Veritabanı ve SQL', 'Ağ ve veri aktarımı', 'İzleme ve olay yönetimi'],
+  ['Üretim sorunları', 'Hata ayıklama ve test', 'API ve canlı ortam', 'Dağıtık sistemler'],
+  ['Mimari ve operasyon', 'Bulut ve DevOps', 'Mimari ve tasarım', 'Teknik karar ve müzakere'],
 ];
 
 export function curriculum(english: Question[], engineering: Question[]) {
@@ -78,5 +78,5 @@ export function balancedQuiz(pool: Question[], history: History, perTopic: numbe
     counts.set(q.topic, count + 1);
     return count < perTopic;
   }));
-  return pool.filter(q => selected.has(q)).slice(0, 12);
+  return pool.filter(q => selected.has(q)).sort((a, b) => rank(a) - rank(b)).slice(0, 12);
 }

@@ -7,8 +7,8 @@ import { placement, balancedQuiz, curriculum, progress, retainLevels } from '../
 const paths = curriculum(english, engineering);
 for (const [track, bank] of [english, engineering].entries()) {
   const path = paths[track];
-  const size = track ? 24 : 12;
-  const target = track ? 20 : 10;
+  const size = track ? 36 : 12;
+  const target = track ? 29 : 10;
   test('Every question occurs in exactly one level of track ' + track, () => {
     assert.equal(path.length, 6);
     const ids = path.flatMap(level => level.questions.map(q => q.id));
@@ -18,7 +18,7 @@ for (const [track, bank] of [english, engineering].entries()) {
       assert.equal(questions.length, size);
       const history = {};
       for (let round = 0; round < size / 12; round++) {
-        const quiz = balancedQuiz(questions, history, track ? 6 : 3);
+        const quiz = balancedQuiz(questions, history, track ? 4 : 3);
         assert.equal(quiz.length, 12);
         for (const q of quiz) {
           assert.equal(history[q.id], undefined);
