@@ -8,7 +8,7 @@ import { palette as p, typography as t } from '@/constants/theme';
 import { useAuth } from '@/lib/auth-context';
 import { english, type Question } from '@/lib/practice';
 
-import { engineering, type Word } from '@/lib/engineering';
+import { engineering, selectWords, type Word } from '@/lib/engineering';
 
 const tracks = [
   { name: 'Erasmus', bank: english, icon: 'airplane-outline' },
@@ -104,8 +104,11 @@ function Workspace({ storageKey }: { storageKey: string }) {
   }, [history, ready, storageKey]);
 
   function start(title: string, pool: Question[], timed = false) {
-    const items = timed ? shuffled(topics.flatMap(topic =>
-      shuffled(pool.filter(q => q.topic === topic)).slice(0, 3))) : shuffled(pool);
+    let items = shuffled(pool);
+    if (timed) {
+      items = track ? selectWords(items, history) : shuffled(topics.flatMap(topic =>
+        items.filter(q => q.topic === topic).slice(0, 3)));
+    }
     const time = Date.now();
     setNow(time);
     setGame({ title, items, answers: items.map(() => null), index: 0,
@@ -143,10 +146,10 @@ function Workspace({ storageKey }: { storageKey: string }) {
         </View>
         <View style={s.panel}>
           <Text style={s.title}>{track ? 'Yazılımcılar için İngilizce' : 'Erasmus hazırlığı'}</Text>
-          <Text style={s.body}>{track ? 'Kartlarla iş hayatında kullanılan ifadeleri öğren. Karma testte her konudan 3 kelime çöz.' : 'İngilizce mini deneme · Her konudan 3 soru'}</Text>
+          <Text style={s.body}>{track ? 'Her konudan bir ifade çöz. Karma test önce denemediğin, sonra yanlış yaptığın ifadelere öncelik verir.' : 'İngilizce mini deneme · Her konudan 3 soru'}</Text>
           <Text style={s.label}>{track ? 'Doğru bildiğin ifadeler' : 'Doğru yanıtlanan sorular'} · {correct} / {bank.length}</Text>
           <View style={s.bar}><View style={{ width: Math.round(correct / bank.length * 100) + '%' as `${number}%`, height: 7, backgroundColor: p.accent }} /></View>
-          <Action primary label={(track ? 'Karma kelime testi' : 'Denemeye başla') + '  ·  ' + topics.length * 3 + ' dk'} onPress={() => start(track ? 'Kelime testi' : 'Mini deneme', bank, true)} />
+          <Action primary label={(track ? 'Karma kelime testi' : 'Denemeye başla') + '  ·  ' + topics.length * (track ? 1 : 3) + ' dk'} onPress={() => start(track ? 'Kelime testi' : 'Mini deneme', bank, true)} />
           {!!wrong.length && <Action label={'Yanlış ve boşları tekrarla  ·  ' + wrong.length} onPress={() => start('Tekrar', wrong)} />}
         </View>
         <Text style={s.heading}>{track ? 'Kelime kartları' : 'Konu çalışması'}</Text>

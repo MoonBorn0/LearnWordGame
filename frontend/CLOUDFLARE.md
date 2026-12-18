@@ -2,9 +2,9 @@
 
 Akademi ekranı `/academy` adresinde açılır. Erasmus bölümü genel İngilizce çalışması içindir. Belirli bir üniversitenin resmî sınavını veya puanlama sistemini temsil etmez.
 
-Mesleki İngilizce bölümünde yazılım ekiplerinin kullandığı 48 kelime ve ifade bulunur. Bir konu seçip karttaki İngilizce cümleyi oku, ardından anlamı ve Türkçe çeviriyi aç. Konu testi ile 12 ifadeyi çalışabilir veya karma teste geçebilirsin. İlerleme sadece tamamladığın testlerde güncellenir.
+Mesleki İngilizce bölümünde 12 konuda 144 kelime ve ifade bulunur. Bir konu seçip karttaki İngilizce cümleyi oku, ardından anlamı ve Türkçe çeviriyi aç. Konu testi ile 12 ifadeyi çalışabilir veya karma teste geçebilirsin. Karma test her konudan bir ifade seçer. Her konuda önce denenmemiş, sonra yanlış veya boş bırakılmış ifadeler gelir. İlerleme sadece tamamladığın testlerde güncellenir.
 
-Her mini deneme dört konudan üçer soru içerir. Süre bitince boşlar dahil tüm cevaplar değerlendirilir. Konu çalışmasında süre yoktur. Konular düğmesiyle turdan erken çıkarsan o tur kaydedilmez. Her soru için son tamamlanan turdaki sonuç saklanır. Konuklar aynı tarayıcı profilinde ortak ilerleme kullanır. Tarayıcı verilerini silmek bu geçmişi kaldırır.
+Erasmus mini denemesi dört konudan üçer soru içerir. Süre bitince boşlar dahil tüm cevaplar değerlendirilir. Konu çalışmasında süre yoktur. Konular düğmesiyle turdan erken çıkarsan o tur kaydedilmez. Her soru için son tamamlanan turdaki sonuç saklanır. Konuklar aynı tarayıcı profilinde ortak ilerleme kullanır. Tarayıcı verilerini silmek bu geçmişi kaldırır.
 
 ## Çalıştırma
 
