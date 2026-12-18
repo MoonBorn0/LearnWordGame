@@ -15,6 +15,7 @@ import { record, dueItems } from '@/lib/review';
 
 import { getCloudFeatures, syncProgress, createSyncCode } from '@/lib/sync';
 
+import Teacher from '@/components/academy/Teacher';
 import Work from '@/components/academy/Work';
 import Speech from '@/components/academy/Speech';
 import Exam from '@/components/academy/Exam';
@@ -68,6 +69,7 @@ export default function Academy() {
 
 function Workspace({ storageKey }: { storageKey: string }) {
   const { isAuthenticated } = useAuth();
+  const [teacher, setTeacher] = useState(false);
   const [lab, setLab] = useState<typeof labs[number]>();
   const [home, setHome] = useState(true);
   const [syncing, setSyncing] = useState(false);
@@ -173,14 +175,14 @@ function Workspace({ storageKey }: { storageKey: string }) {
 
   return <SafeAreaView style={{ flex: 1, backgroundColor: p.background }}>
     <Stack.Screen options={{ headerShown: false }} />
-    <ScrollView key={lab ? lab.id : syncing ? 'sync' : home ? 'home' : deck ? 'cards' : game ? game.done ? 'result' : game.index : 'menu'} contentContainerStyle={s.page}>
+    <ScrollView key={teacher ? "teacher" : lab ? lab.id : syncing ? 'sync' : home ? 'home' : deck ? 'cards' : game ? game.done ? 'result' : game.index : 'menu'} contentContainerStyle={s.page}>
       <View style={s.row}>
         <Text style={[t.label, { color: p.accent }]}>LEARNWORD  /  AKADEMİ</Text>
-        <Action label={lab ? "Planım" : syncing ? 'Geri' : game || deck ? 'Konular' : home ? 'Kelime oyunu' : 'Planım'} onPress={() => lab ? setLab(undefined) : syncing ? setSyncing(false) : deck ? setDeck(undefined) : game ? setGame(undefined)
+        <Action label={teacher || lab ? "Planım" : syncing ? 'Geri' : game || deck ? 'Konular' : home ? 'Kelime oyunu' : 'Planım'} onPress={() => teacher ? setTeacher(false) : lab ? setLab(undefined) : syncing ? setSyncing(false) : deck ? setDeck(undefined) : game ? setGame(undefined)
           : !home ? setHome(true) : router.replace(isAuthenticated ? '/home' : '/login')} />
       </View>
       {error && <Text style={s.body}>Cihaz kaydına erişilemedi. İlerlemen kaybolabilir.</Text>}
-      {!ready ? <Text style={s.body}>Yükleniyor…</Text> : lab ? <lab.Screen onScore={onScore} /> : syncing ? (
+      {!ready ? <Text style={s.body}>Yükleniyor…</Text> : teacher ? <Teacher enabled={features.ai} /> : lab ? <lab.Screen onScore={onScore} /> : syncing ? (
         <CloudPanel history={history} save={data => setHistory(current => retainLevels(paths, { ...current, ...data }))} />
       ) : home ? (
         <Dashboard paths={paths} history={history} now={clock} open={(i, mode) => {
@@ -203,6 +205,7 @@ function Workspace({ storageKey }: { storageKey: string }) {
             return { label: item.label, detail: item.detail + (recent ? '\nSon sonuçlar · ' + recent : ''), action: () => setLab(item) };
           }),
           { label: 'Seviye belirleme', detail: 'Çalışma alanını seç ve 18 soruyla başlangıcını bul.', action: () => { setHome(false); setChosen(undefined); } },
+          { label: features.ai ? 'İngilizce öğretmeni' : 'Mesleki sözlük', detail: features.ai ? 'Yazdıkların için geri bildirim al.' : 'İki dilde ara · Workers AI kapalı', action: () => setTeacher(true) },
           ...(features.sync ? [{ label: 'Cihazları eşitle', detail: 'Özel kodunla ilerlemeni aktar.', action: () => setSyncing(true) }] : []),
         ]} />
       ) : deck ? (
