@@ -11,6 +11,7 @@
     }
   },
   "include": [
+    "app/academy.tsx",
     "app/_layout.tsx",
     "app/(app)/_layout.tsx",
     "app/(app)/home.tsx",

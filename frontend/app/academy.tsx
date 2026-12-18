@@ -1,0 +1,225 @@
+import React, { useEffect, useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { router, Stack } from 'expo-router';
+import * as SecureStore from 'expo-secure-store';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { palette as p, typography as t } from '@/constants/theme';
+import { useAuth } from '@/lib/auth-context';
+import { english, type Question } from '@/lib/practice';
+
+const tracks = [{ name: 'Erasmus', bank: english, icon: 'airplane-outline' }] as const;
+type History = Record<string, boolean>;
+type Session = {
+  title: string;
+  items: Question[];
+  answers: (string | null)[];
+  index: number;
+  deadline?: number;
+  done?: boolean;
+};
+
+function shuffled<T>(items: T[]) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function Action({ label, onPress, primary = false }: {
+  label: string; onPress: () => void; primary?: boolean;
+}) {
+  return <Pressable accessibilityRole="button" onPress={onPress}
+    style={({ pressed }) => [s.action, primary && { backgroundColor: p.accent }, pressed && s.pressed]}>
+    <Text style={[t.button, { color: primary ? p.background : p.text }]}>{label}</Text>
+  </Pressable>;
+}
+
+export default function Academy() {
+  const { user } = useAuth();
+  const key = 'academy_v1_' + Array.from(user?.userName || '').map(c => c.codePointAt(0)).join('-');
+  return <Workspace key={key} storageKey={key} />;
+}
+
+function Workspace({ storageKey }: { storageKey: string }) {
+  const { isAuthenticated } = useAuth();
+  const [track, setTrack] = useState(0);
+  const [history, setHistory] = useState<History>({});
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState(false);
+  const [game, setGame] = useState<Session>();
+  const [now, setNow] = useState(Date.now);
+  const { bank, name } = tracks[track];
+  const topics = [...new Set(bank.map(q => q.topic))];
+  const wrong = bank.filter(q => history[q.id] === false);
+  const correct = bank.filter(q => history[q.id]).length;
+
+  useEffect(() => {
+    async function load() {
+      try {
+        const raw = Platform.OS === 'web' ? localStorage.getItem(storageKey) : await SecureStore.getItemAsync(storageKey);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (!saved || typeof saved !== 'object' || Array.isArray(saved)) throw Error();
+          setHistory(saved);
+        }
+      } catch { setError(true); }
+      finally { setReady(true); }
+    }
+    load();
+  }, [storageKey]);
+
+  const deadline = game?.done ? undefined : game?.deadline;
+  useEffect(() => {
+    if (!deadline) return;
+    const timer = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(timer);
+  }, [deadline]);
+
+  useEffect(() => {
+    if (deadline && now >= deadline) setGame(g => g && { ...g, done: true });
+  }, [deadline, now]);
+
+  useEffect(() => {
+    if (!game?.done) return;
+    const results = Object.fromEntries(game.items.map((q, i) => [q.id, q.choices[0] === game.answers[i]]));
+    setHistory(h => ({ ...h, ...results }));
+  }, [game]);
+
+  useEffect(() => {
+    if (!ready || !Object.keys(history).length) return;
+    const data = JSON.stringify(history);
+    try {
+      if (Platform.OS === 'web') localStorage.setItem(storageKey, data);
+      else SecureStore.setItemAsync(storageKey, data).catch(() => setError(true));
+    } catch { setError(true); }
+  }, [history, ready, storageKey]);
+
+  function start(title: string, pool: Question[], timed = false) {
+    const items = timed ? shuffled(topics.flatMap(topic =>
+      shuffled(pool.filter(q => q.topic === topic)).slice(0, 3))) : shuffled(pool);
+    const time = Date.now();
+    setNow(time);
+    setGame({ title, items, answers: items.map(() => null), index: 0,
+      deadline: timed ? time + items.length * 60000 : undefined });
+  }
+
+  const seconds = Math.max(0, Math.ceil(((deadline || now) - now) / 1000));
+  const missed = game?.items.filter((q, i) => q.choices[0] !== game.answers[i]) || [];
+  const current = game?.items[game.index];
+  const selected = game?.answers[game.index];
+  const last = game && game.index === game.items.length - 1;
+
+  return <SafeAreaView style={{ flex: 1, backgroundColor: p.background }}>
+    <Stack.Screen options={{ headerShown: false }} />
+    <ScrollView key={game ? game.done ? 'result' : game.index : 'menu'} contentContainerStyle={s.page}>
+      <View style={s.row}>
+        <Text style={[t.label, { color: p.accent }]}>LEARNWORD  /  AKADEMİ</Text>
+        <Action label={game ? 'Konular' : 'Kelime oyunu'} onPress={() => game ? setGame(undefined)
+          : router.replace(isAuthenticated ? '/home' : '/login')} />
+      </View>
+      {error && <Text style={s.body}>Cihaz kaydına erişilemedi. İlerlemen kaybolabilir.</Text>}
+      {!ready ? <Text style={s.body}>Yükleniyor…</Text> : !game ? <>
+        <View style={s.row}>
+          {tracks.map((item, i) => <Pressable key={item.name} onPress={() => setTrack(i)}
+            accessibilityRole="tab" accessibilityState={{ selected: i === track }}
+            style={[s.tab, i === track && { borderColor: p.accent, backgroundColor: p.accentSoft }]}>
+            <Ionicons name={item.icon} size={20} color={i === track ? p.accent : p.textMuted} />
+            <Text style={s.label}>{item.name}</Text>
+          </Pressable>)}
+        </View>
+        <View style={s.panel}>
+          <Text style={s.title}>{name} hazırlığı</Text>
+          <Text style={s.body}>İngilizce mini deneme · Her konudan 3 soru</Text>
+          <Text style={s.label}>{correct} / {bank.length} soru doğru yanıtlandı</Text>
+          <View style={s.bar}><View style={{ width: Math.round(correct / bank.length * 100) + '%' as `${number}%`, height: 7, backgroundColor: p.accent }} /></View>
+          <Action primary label={'Denemeye başla  ·  ' + topics.length * 3 + ' dk'} onPress={() => start('Mini deneme', bank, true)} />
+          {!!wrong.length && <Action label={'Yanlış ve boşları tekrarla  ·  ' + wrong.length} onPress={() => start('Tekrar', wrong)} />}
+        </View>
+        <Text style={s.heading}>Konu çalışması</Text>
+        {topics.map(topic => {
+          const pool = bank.filter(q => q.topic === topic);
+          return <Pressable accessibilityRole="button" key={topic} onPress={() => start(topic, pool)}
+            style={({ pressed }) => [s.row, s.topic, pressed && s.pressed]}>
+            <Text style={[s.label, { flex: 1 }]}>{topic}</Text>
+            <Text style={s.body}>{pool.filter(q => history[q.id]).length} / {pool.length}</Text>
+            <Ionicons name="chevron-forward" color={p.accent} size={18} />
+          </Pressable>;
+        })}
+        <Text style={s.body}>Konu çalışmalarında açıklamayı hemen görürsün. Tamamlanan turlarda her sorunun son sonucu bu cihazda saklanır.</Text>
+      </> : game.done ? <>
+        <Text style={s.title}>{game.title} · Sonuç</Text>
+        <Text style={s.heading}>{game.items.length - missed.length} doğru  ·  {game.answers.filter(Boolean).length - game.items.length + missed.length} yanlış  ·  {game.answers.filter(a => !a).length} boş</Text>
+        {!!missed.length && <Action primary label="Kaçırdıklarımı çöz" onPress={() => start('Tekrar', missed)} />}
+        <Action label="Yeni tur" onPress={() => setGame(undefined)} />
+        {game.items.map((q, i) => <View key={q.id} style={s.panel}>
+          <Text style={s.label}>{i+1} · {q.topic}</Text>
+          {q.context && <Text style={s.body}>{q.context}</Text>}
+          <Text style={s.heading}>{q.prompt}</Text>
+          {game.answers[i] !== q.choices[0] && <Text style={[s.body, { color: p.secondary }]}>Yanıtın · {game.answers[i] || 'Boş'}</Text>}
+          <Feedback q={q} />
+        </View>)}
+      </> : current && <>
+        <View style={s.row}>
+          <Text style={[s.label, { flex: 1 }]}>{current.topic} · {game.index + 1}/{game.items.length}</Text>
+          {!!deadline && <Text style={[s.label, { color: p.secondary }]}>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</Text>}
+        </View>
+        {current.context && <Text selectable style={[s.body, s.topic]}>{current.context}</Text>}
+        <Text style={s.heading}>{current.prompt}</Text>
+        <Choices key={current.id} q={current} value={selected} reveal={!deadline}
+          choose={choice => {
+            if (deadline && Date.now() >= deadline) return;
+            const answers = [...game.answers];
+            answers[game.index] = choice;
+            setGame({ ...game, answers });
+          }} />
+        {!!selected && !deadline && <Feedback q={current} />}
+        {(!!selected || !!deadline) && <Action primary label={last ? 'Sonucu gör' : selected ? 'Sonraki soru' : 'Boş bırak'}
+          onPress={() => setGame(last ? { ...game, done: true } : { ...game, index: game.index + 1 })} />}
+        {!!deadline && game.index > 0 && <Action label="Önceki soru" onPress={() => setGame({ ...game, index: game.index - 1 })} />}
+      </>}
+    </ScrollView>
+  </SafeAreaView>;
+}
+
+function Feedback({ q }: { q: Question }) {
+  return <View style={{ gap: 6 }}>
+    <Text style={[s.label, { color: p.accent }]}>Doğru cevap · {q.choices[0]}</Text>
+    <Text style={s.body}>{q.explanation}</Text>
+  </View>;
+}
+
+function Choices({ q, value, reveal, choose }: {
+  q: Question; value?: string | null; reveal: boolean; choose: (v: string) => void;
+}) {
+  const [options] = useState(() => shuffled(q.choices));
+  return <>{options.map((choice, i) => {
+    const active = value === choice;
+    const color = reveal && value && choice === q.choices[0] ? p.success
+      : active ? reveal ? p.danger : p.accent : p.border;
+    return <Pressable key={choice} accessibilityRole="radio" accessibilityState={{ checked: active }}
+      onPress={() => choose(choice)} disabled={reveal && !!value}
+      style={({ pressed }) => [s.topic, s.row, { borderColor: color }, pressed && s.pressed]}>
+      <Text style={[s.label, { color: p.accent }]}>{'ABCD'[i]}</Text>
+      <Text style={[s.body, { flex: 1 }]}>{choice}</Text>
+      {active && <Ionicons name="radio-button-on" color={color} size={20} />}
+    </Pressable>;
+  })}</>;
+}
+
+const s = StyleSheet.create({
+  page: { width: '100%', maxWidth: 760, alignSelf: 'center', padding: 20, gap: 14, paddingBottom: 60 },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' },
+  panel: { padding: 20, borderRadius: 22, gap: 14, backgroundColor: p.surface },
+  tab: { flex: 1, minWidth: 125, padding: 14, gap: 6, borderRadius: 16, borderWidth: 1, borderColor: p.border },
+  topic: { padding: 16, borderRadius: 14, backgroundColor: p.cardMuted, borderWidth: 1, borderColor: p.border },
+  action: { padding: 13, alignItems: 'center', borderRadius: 14, backgroundColor: p.card },
+  pressed: { opacity: 0.7 },
+  title: { ...t.display, color: p.text },
+  heading: { ...t.title, color: p.text },
+  label: { ...t.label, color: p.text },
+  body: { ...t.body, color: p.textMuted },
+  bar: { height: 7, borderRadius: 5, overflow: 'hidden', backgroundColor: p.border },
+});

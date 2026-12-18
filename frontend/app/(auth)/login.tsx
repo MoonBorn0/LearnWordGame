@@ -58,6 +58,7 @@ export default function LoginScreen() {
         description="Günlük çalışma planına gir, kartlarını çöz ve ilerlemeni takip et."
       />
 
+      <AppButton label="Akademi · Giriş yapmadan çalış" icon="school-outline" onPress={() => router.push('/academy')} />
       <SurfaceCard accent="secondary">
         <Text style={styles.noteTitle}>Nasıl çalışır?</Text>
         <View style={styles.onboardingRow}>
