@@ -16,12 +16,14 @@ import { record, dueItems } from '@/lib/review';
 import { getCloudFeatures, syncProgress, createSyncCode } from '@/lib/sync';
 
 import Work from '@/components/academy/Work';
+import Speech from '@/components/academy/Speech';
 import Exam from '@/components/academy/Exam';
 import Dashboard from '@/components/academy/Dashboard';
 
 const labs = [
   { id: 'exam', label: 'Erasmus denemesi', detail: '30 dakika · 20 soru ve yazma çalışması', Screen: Exam },
   { id: 'work', label: 'İş İngilizcesi', detail: '9 senaryo · İngilizce yanıt yaz ve değerlendir', Screen: Work },
+  { id: 'speech', label: 'Dinleme ve konuşma', detail: '12 cümle · Dikte ve sesli tekrar', Screen: Speech },
 ];
 
 const paths = curriculum(english, engineering);
