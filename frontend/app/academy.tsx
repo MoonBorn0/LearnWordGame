@@ -11,6 +11,8 @@ import { english, type Question } from '@/lib/practice';
 import { engineering, type Word } from '@/lib/engineering';
 import { bands, placement, balancedQuiz, curriculum, progress, retainLevels, type History } from '@/lib/levels';
 
+import { record, dueItems } from '@/lib/review';
+
 const paths = curriculum(english, engineering);
 
 const tracks = [
@@ -67,6 +69,12 @@ function Workspace({ storageKey }: { storageKey: string }) {
   const level = levels[index];
   const bank = level?.questions ?? tracks[track].bank;
   const topics = [...new Set(bank.map(q => q.topic))];
+  const [clock, setClock] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setClock(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+  const due = dueItems(tracks[track].bank, history, clock);
   const wrong = bank.filter(q => history[q.id] === false);
   const correct = bank.filter(q => history[q.id]).length;
 
@@ -104,7 +112,11 @@ function Workspace({ storageKey }: { storageKey: string }) {
       setHistory(h => retainLevels(paths, { ...h, ['placement-' + track]: suggested,
         ...Object.fromEntries(paths[track].slice(0, suggested).map(l => [l.key, true])) }));
       setChosen(suggested);
-    } else setHistory(h => retainLevels(paths, { ...h, ...results }));
+    } else {
+      const time = Date.now();
+      setClock(time);
+      setHistory(h => retainLevels(paths, record(h, results, time)));
+    }
   }, [game, track]);
 
   useEffect(() => {
@@ -168,6 +180,8 @@ function Workspace({ storageKey }: { storageKey: string }) {
           setGame({ placement: true, title: 'Seviye belirleme', items, answers: items.map(() => null),
             index: 0, deadline: time + 18 * 60000 });
         }} />
+        {!!due.length && <Action primary label={'Zamanı gelen tekrarlar · ' + due.length}
+          onPress={() => { start('Aralıklı tekrar', due.slice(0,12)); setChosen(-1); }} />}
         {level && <View style={s.row}>
           {levels.map((step, i) => <Pressable key={step.key} disabled={!step.unlocked}
             accessibilityRole="button" accessibilityLabel={'Seviye ' + bands[i] + ' · ' + step.name}
