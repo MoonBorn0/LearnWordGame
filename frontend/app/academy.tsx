@@ -8,7 +8,12 @@ import { palette as p, typography as t } from '@/constants/theme';
 import { useAuth } from '@/lib/auth-context';
 import { english, type Question } from '@/lib/practice';
 
-const tracks = [{ name: 'Erasmus', bank: english, icon: 'airplane-outline' }] as const;
+import { engineering } from '@/lib/engineering';
+
+const tracks = [
+  { name: 'Erasmus', bank: english, icon: 'airplane-outline' },
+  { name: 'Yazılım mühendisliği', bank: engineering, icon: 'code-slash-outline' },
+] as const;
 type History = Record<string, boolean>;
 type Session = {
   title: string;
@@ -131,8 +136,8 @@ function Workspace({ storageKey }: { storageKey: string }) {
           </Pressable>)}
         </View>
         <View style={s.panel}>
-          <Text style={s.title}>{name} hazırlığı</Text>
-          <Text style={s.body}>İngilizce mini deneme · Her konudan 3 soru</Text>
+          <Text style={s.title}>{track ? name : 'Erasmus hazırlığı'}</Text>
+          <Text style={s.body}>{track ? 'Teknik mülakat' : 'İngilizce mini deneme'} · Her konudan 3 soru</Text>
           <Text style={s.label}>{correct} / {bank.length} soru doğru yanıtlandı</Text>
           <View style={s.bar}><View style={{ width: Math.round(correct / bank.length * 100) + '%' as `${number}%`, height: 7, backgroundColor: p.accent }} /></View>
           <Action primary label={'Denemeye başla  ·  ' + topics.length * 3 + ' dk'} onPress={() => start('Mini deneme', bank, true)} />
