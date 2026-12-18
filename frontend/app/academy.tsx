@@ -15,6 +15,8 @@ import { record, dueItems } from '@/lib/review';
 
 import { getCloudFeatures, syncProgress, createSyncCode } from '@/lib/sync';
 
+import Dashboard from '@/components/academy/Dashboard';
+
 const paths = curriculum(english, engineering);
 
 const tracks = [
@@ -57,6 +59,7 @@ export default function Academy() {
 
 function Workspace({ storageKey }: { storageKey: string }) {
   const { isAuthenticated } = useAuth();
+  const [home, setHome] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [features, setFeatures] = useState({ sync: false, ai: false });
   useEffect(() => {
@@ -155,15 +158,33 @@ function Workspace({ storageKey }: { storageKey: string }) {
 
   return <SafeAreaView style={{ flex: 1, backgroundColor: p.background }}>
     <Stack.Screen options={{ headerShown: false }} />
-    <ScrollView key={deck ? 'cards' : game ? game.done ? 'result' : game.index : 'menu'} contentContainerStyle={s.page}>
+    <ScrollView key={syncing ? 'sync' : home ? 'home' : deck ? 'cards' : game ? game.done ? 'result' : game.index : 'menu'} contentContainerStyle={s.page}>
       <View style={s.row}>
         <Text style={[t.label, { color: p.accent }]}>LEARNWORD  /  AKADEMİ</Text>
-        <Action label={syncing ? 'Geri' : game || deck ? 'Konular' : 'Kelime oyunu'} onPress={() => syncing ? setSyncing(false) : deck ? setDeck(undefined) : game ? setGame(undefined)
-          : router.replace(isAuthenticated ? '/home' : '/login')} />
+        <Action label={syncing ? 'Geri' : game || deck ? 'Konular' : home ? 'Kelime oyunu' : 'Planım'} onPress={() => syncing ? setSyncing(false) : deck ? setDeck(undefined) : game ? setGame(undefined)
+          : !home ? setHome(true) : router.replace(isAuthenticated ? '/home' : '/login')} />
       </View>
       {error && <Text style={s.body}>Cihaz kaydına erişilemedi. İlerlemen kaybolabilir.</Text>}
       {!ready ? <Text style={s.body}>Yükleniyor…</Text> : syncing ? (
         <CloudPanel history={history} save={data => setHistory(current => retainLevels(paths, { ...current, ...data }))} />
+      ) : home ? (
+        <Dashboard paths={paths} history={history} now={clock} open={(i, mode) => {
+          setHome(false);
+          setTrack(i);
+          setChosen(undefined);
+          if (mode) {
+            const pool = tracks[i].bank;
+            const questions = mode === 'due' ? dueItems(pool,history,clock).slice(0,12)
+              : pool.filter(q => q.topic === mode && history[q.id] === false);
+            if (questions.length) {
+              start(mode === 'due' ? 'Aralıklı tekrar' : mode, questions);
+              setChosen(-1);
+            }
+          }
+        }} activities={[
+          { label: 'Seviye belirleme', detail: 'Çalışma alanını seç ve 18 soruyla başlangıcını bul.', action: () => { setHome(false); setChosen(undefined); } },
+          ...(features.sync ? [{ label: 'Cihazları eşitle', detail: 'Özel kodunla ilerlemeni aktar.', action: () => setSyncing(true) }] : []),
+        ]} />
       ) : deck ? (
         <Flashcards words={deck} test={() => {
           setDeck(undefined);
