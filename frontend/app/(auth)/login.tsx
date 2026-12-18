@@ -13,6 +13,7 @@ import { useAuth } from '@/lib/auth-context';
 import { palette, spacing, typography } from '@/constants/theme';
 
 export default function LoginScreen() {
+  const standalone = process.env.EXPO_PUBLIC_CLOUD === 'standalone';
   const { router } = ExpoRouter;
   const { enterDemo, login } = useAuth();
   const [username, setUsername] = useState('');
@@ -69,6 +70,7 @@ export default function LoginScreen() {
       </SurfaceCard>
 
       <SurfaceCard accent="primary">
+        {!standalone && <>
         <AppInput
           label="Kullanıcı adı"
           placeholder="oguzhanuyar"
@@ -84,7 +86,7 @@ export default function LoginScreen() {
           onChangeText={setPassword}
           error={errors.password}
         />
-        <AppButton label="Giriş yap" icon="log-in-outline" onPress={handleLogin} loading={isSubmitting} />
+        <AppButton label="Giriş yap" icon="log-in-outline" onPress={handleLogin} loading={isSubmitting} /></>}
         <AppButton
           label="Hızlıca göz at"
           variant="secondary"
@@ -101,14 +103,14 @@ export default function LoginScreen() {
         <Text style={styles.noteText}>Kısa çalışma oturumu, kelime havuzu ve ilerleme raporu tek yerde.</Text>
       </SurfaceCard>
 
-      <View style={styles.footerLinks}>
+      {!standalone && <View style={styles.footerLinks}>
         <Pressable onPress={() => router.push('/(auth)/register')}>
           <Text style={styles.link}>Hesabın yok mu? Kayıt ol</Text>
         </Pressable>
         <Pressable onPress={() => router.push('/(auth)/forgot-password')}>
           <Text style={styles.linkMuted}>Şifremi unuttum</Text>
         </Pressable>
-      </View>
+      </View>}
     </ScreenContainer>
   );
 }

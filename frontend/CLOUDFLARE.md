@@ -1,0 +1,30 @@
+# Akademi ve Cloudflare Workers
+
+Akademi ekranı `/academy` adresinde açılır. Erasmus bölümü genel İngilizce çalışması içindir. Belirli bir üniversitenin resmî sınavını veya puanlama sistemini temsil etmez. Yazılım mühendisliği bölümü algoritmalar, veritabanı, sistem tasarımı ve kod inceleme konularını kapsar.
+
+Her mini deneme dört konudan üçer soru içerir. Süre bitince boşlar dahil tüm cevaplar değerlendirilir. Konu çalışmasında süre yoktur. Konular düğmesiyle turdan erken çıkarsan o tur kaydedilmez. Her soru için son tamamlanan turdaki sonuç saklanır. Konuklar aynı tarayıcı profilinde ortak ilerleme kullanır. Tarayıcı verilerini silmek bu geçmişi kaldırır.
+
+## Çalıştırma
+
+Node.js 22 LTS veya daha yeni bir sürümle depo kökünden çalıştır.
+
+```sh
+cd frontend
+npm ci
+npm run preview:cloud
+```
+
+Önizleme için terminaldeki yerel adresi aç. Yayımlamadan kontrol etmek için `npm run build:cloud` ve ardından `npx wrangler deploy --dry-run` çalıştır.
+
+## Yayımlama
+
+Cloudflare hesabında oturum açtıktan sonra frontend dizininde çalıştır.
+
+```sh
+npx wrangler login
+npm run deploy:cloud
+```
+
+Workers Builds kullanıyorsan kök dizini `frontend`, derleme komutunu `npm run build:cloud`, dağıtım komutunu `npx wrangler deploy` olarak ayarla. Çıktı `dist`, Worker adı `learnwordgame-academy`. [Cloudflare statik dosya kılavuzu](https://developers.cloudflare.com/workers/static-assets/get-started/)
+
+Varsayılan derleme Akademi ve mevcut demo girişini sunar. ASP.NET ve veritabanı bu Worker'a dahil değildir. Gerçek hesap işlemleri için API'yi ayrı bir HTTPS adresinde barındır ve derleme ortamına `EXPO_PUBLIC_API_URL_WEB` ekle. PowerShell örneği `$env:EXPO_PUBLIC_API_URL_WEB = 'https://api.example.org'`. Yerel .env dosyaları bulut derlemesinde yüklenmez. EXPO_PUBLIC değişkenleri tarayıcıdan okunabildiği için gizli anahtar koyma. API bağlandığında da Akademi ilerlemesi cihazda kalır.

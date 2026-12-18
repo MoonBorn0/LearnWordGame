@@ -10,6 +10,9 @@ type RequestOptions = RequestInit & {
 
 // Ekranların doğrudan fetch URL yazmaması için ortak istek katmanı.
 export const apiRequest = async ({ endpoint, headers, token, ...init }: RequestOptions) => {
+  if (process.env.EXPO_PUBLIC_CLOUD === 'standalone') {
+    throw new Error('Bu özellik için API bağlantısı gerekli.');
+  }
   return fetch(buildUrl(endpoint), {
     ...init,
     headers: {
