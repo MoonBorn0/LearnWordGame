@@ -6,6 +6,12 @@ Mesleki İngilizce bölümünde 12 konuda 144 kelime ve ifade bulunur. Bir konu 
 
 Erasmus mini denemesi dört konudan üçer soru içerir. Süre bitince boşlar dahil tüm cevaplar değerlendirilir. Konu çalışmasında süre yoktur. Konular düğmesiyle turdan erken çıkarsan o tur kaydedilmez. Her soru için son tamamlanan turdaki sonuç saklanır. Konuklar aynı tarayıcı profilinde ortak ilerleme kullanır. Tarayıcı verilerini silmek bu geçmişi kaldırır.
 
+## Seviye ilerlemesi
+
+İki bölümde birbirinden bağımsız dörder seviye vardır. Her seviyede son yanıtı doğru olan farklı sorular sayılır. En az %80 başarıyla bir sonraki seviye açılır. Erasmus için 12 soruda 10, mesleki İngilizce için 36 ifadede 29 doğru gerekir. Seviye testi 12 dakika ve 12 sorudur. Mesleki İngilizcede her turda üç konudan dörder ifade gelir. Konu testleri ve serbest çalışma da hedefe sayılır. Tamamlanan seviyeler tekrar sırasında kapanmaz. Bunlar uygulama içi aşamalardır, resmî dil yeterliği ölçmez.
+
+Seviye testlerini Node.js 22.18 veya daha yeni sürümle frontend dizininde `node --test scripts/levels.test.mjs` komutuyla çalıştırabilirsin.
+
 ## Çalıştırma
 
 Node.js 22 LTS veya daha yeni bir sürümle depo kökünden çalıştır.

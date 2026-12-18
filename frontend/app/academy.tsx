@@ -8,13 +8,15 @@ import { palette as p, typography as t } from '@/constants/theme';
 import { useAuth } from '@/lib/auth-context';
 import { english, type Question } from '@/lib/practice';
 
-import { engineering, selectWords, type Word } from '@/lib/engineering';
+import { engineering, type Word } from '@/lib/engineering';
+import { balancedQuiz, curriculum, progress, retainLevels, type History } from '@/lib/levels';
+
+const paths = curriculum(english, engineering);
 
 const tracks = [
   { name: 'Erasmus', bank: english, icon: 'airplane-outline' },
   { name: 'Mesleki İngilizce', bank: engineering, icon: 'code-slash-outline' },
 ] as const;
-type History = Record<string, boolean>;
 type Session = {
   title: string;
   items: Question[];
@@ -51,13 +53,18 @@ export default function Academy() {
 function Workspace({ storageKey }: { storageKey: string }) {
   const { isAuthenticated } = useAuth();
   const [track, setTrack] = useState(0);
+  const [chosen, setChosen] = useState<number>();
   const [deck, setDeck] = useState<Word[]>();
   const [history, setHistory] = useState<History>({});
   const [ready, setReady] = useState(false);
   const [error, setError] = useState(false);
   const [game, setGame] = useState<Session>();
   const [now, setNow] = useState(Date.now);
-  const { bank } = tracks[track];
+  const levels = progress(paths[track], history);
+  const active = levels.findIndex(l => !l.complete);
+  const index = chosen ?? (active < 0 ? levels.length - 1 : active);
+  const level = levels[index];
+  const bank = level?.questions ?? tracks[track].bank;
   const topics = [...new Set(bank.map(q => q.topic))];
   const wrong = bank.filter(q => history[q.id] === false);
   const correct = bank.filter(q => history[q.id]).length;
@@ -69,7 +76,7 @@ function Workspace({ storageKey }: { storageKey: string }) {
         if (raw) {
           const saved = JSON.parse(raw);
           if (!saved || typeof saved !== 'object' || Array.isArray(saved)) throw Error();
-          setHistory(saved);
+          setHistory(retainLevels(paths, saved));
         }
       } catch { setError(true); }
       finally { setReady(true); }
@@ -91,7 +98,7 @@ function Workspace({ storageKey }: { storageKey: string }) {
   useEffect(() => {
     if (!game?.done) return;
     const results = Object.fromEntries(game.items.map((q, i) => [q.id, q.choices[0] === game.answers[i]]));
-    setHistory(h => ({ ...h, ...results }));
+    setHistory(h => retainLevels(paths, { ...h, ...results }));
   }, [game]);
 
   useEffect(() => {
@@ -104,10 +111,10 @@ function Workspace({ storageKey }: { storageKey: string }) {
   }, [history, ready, storageKey]);
 
   function start(title: string, pool: Question[], timed = false) {
+    setChosen(index);
     let items = shuffled(pool);
     if (timed) {
-      items = track ? selectWords(items, history) : shuffled(topics.flatMap(topic =>
-        items.filter(q => q.topic === topic).slice(0, 3)));
+      items = balancedQuiz(items, history, 12 / topics.length);
     }
     const time = Date.now();
     setNow(time);
@@ -137,19 +144,38 @@ function Workspace({ storageKey }: { storageKey: string }) {
         }} />
       ) : !game ? <>
         <View style={s.row}>
-          {tracks.map((item, i) => <Pressable key={item.name} onPress={() => setTrack(i)}
+          {tracks.map((item, i) => <Pressable key={item.name} onPress={() => { setTrack(i); setChosen(undefined); }}
             accessibilityRole="tab" accessibilityState={{ selected: i === track }}
             style={[s.tab, i === track && { borderColor: p.accent, backgroundColor: p.accentSoft }]}>
             <Ionicons name={item.icon} size={20} color={i === track ? p.accent : p.textMuted} />
             <Text style={s.label}>{item.name}</Text>
           </Pressable>)}
         </View>
+        <View style={s.row}>
+          <Text style={s.heading}>Seviye yolun</Text>
+          <Action label={level ? 'Serbest çalışma' : 'Seviyelere dön'} onPress={() => setChosen(level ? -1 : undefined)} />
+        </View>
+        {level && <View style={s.row}>
+          {levels.map((step, i) => <Pressable key={step.key} disabled={!step.unlocked}
+            accessibilityRole="button" accessibilityLabel={'Seviye ' + (i+1) + ' · ' + step.name}
+            accessibilityState={{ disabled: !step.unlocked, selected: index === i }}
+            onPress={() => setChosen(i)}
+            style={[s.step, index === i && { borderColor: p.accent, backgroundColor: p.accentSoft }]}>
+            <Text style={s.label}>{i+1}</Text>
+            <Ionicons size={18} name={step.complete ? 'checkmark-circle' : step.unlocked ? 'play-circle-outline' : 'lock-closed-outline'}
+              color={step.unlocked ? p.accent : p.textMuted} />
+          </Pressable>)}
+        </View>}
         <View style={s.panel}>
-          <Text style={s.title}>{track ? 'Yazılımcılar için İngilizce' : 'Erasmus hazırlığı'}</Text>
-          <Text style={s.body}>{track ? 'Her konudan bir ifade çöz. Karma test önce denemediğin, sonra yanlış yaptığın ifadelere öncelik verir.' : 'İngilizce mini deneme · Her konudan 3 soru'}</Text>
+          <Text style={[s.label, { color: p.accent }]}>{level ? 'SEVİYE ' + (index+1) + ' / ' + levels.length : 'SERBEST ÇALIŞMA'}</Text>
+          <Text style={s.title}>{level?.name ?? (track ? 'Yazılımcılar için İngilizce' : 'Erasmus hazırlığı')}</Text>
+          <Text style={s.body}>{!level ? 'Tüm konular açık. Burada verdiğin yanıtlar da seviyelerine sayılır.'
+            : level.complete ? 'Bu seviyeyi tamamladın. Tekrar yaparken kazandığın seviyeyi korursun.'
+            : 'Geçiş hedefi en az %80. ' + level.target + ' farklı soruyu doğru yanıtla. ' + (level.target - correct) + ' doğru kaldı.'}</Text>
           <Text style={s.label}>{track ? 'Doğru bildiğin ifadeler' : 'Doğru yanıtlanan sorular'} · {correct} / {bank.length}</Text>
           <View style={s.bar}><View style={{ width: Math.round(correct / bank.length * 100) + '%' as `${number}%`, height: 7, backgroundColor: p.accent }} /></View>
-          <Action primary label={(track ? 'Karma kelime testi' : 'Denemeye başla') + '  ·  ' + topics.length * (track ? 1 : 3) + ' dk'} onPress={() => start(track ? 'Kelime testi' : 'Mini deneme', bank, true)} />
+          {level?.complete && levels[index+1] && <Action primary label={'Sonraki seviye · ' + levels[index+1].name} onPress={() => setChosen(index+1)} />}
+          <Action primary={!level?.complete} label={(level ? 'Seviye testi' : 'Karma test') + '  ·  12 dk'} onPress={() => start(level?.name ?? 'Karma test', bank, true)} />
           {!!wrong.length && <Action label={'Yanlış ve boşları tekrarla  ·  ' + wrong.length} onPress={() => start('Tekrar', wrong)} />}
         </View>
         <Text style={s.heading}>{track ? 'Kelime kartları' : 'Konu çalışması'}</Text>
@@ -167,6 +193,14 @@ function Workspace({ storageKey }: { storageKey: string }) {
       </> : game.done ? <>
         <Text style={s.title}>{game.title} · Sonuç</Text>
         <Text style={s.heading}>{game.items.length - missed.length} doğru  ·  {game.answers.filter(Boolean).length - game.items.length + missed.length} yanlış  ·  {game.answers.filter(a => !a).length} boş</Text>
+        {level && <View style={s.panel}>
+          <Text style={[s.label, { color: p.accent }]}>Seviye {index + 1} · {level.name}</Text>
+          <Text style={s.body}>{level.complete
+            ? levels[index + 1] ? 'Seviye tamamlandı. Sonraki seviye açık.' : 'Tebrikler, bu bölümün tüm seviyelerini tamamladın!'
+            : 'Hedefe ulaşmak için ' + (level.target - correct) + ' farklı soruyu daha doğru yanıtla.'}</Text>
+          {level.complete && levels[index+1] && <Action primary label={'Devam et · ' + levels[index+1].name}
+            onPress={() => { setChosen(index+1); setGame(undefined); }} />}
+        </View>}
         {!!missed.length && <Action primary label="Kaçırdıklarımı çöz" onPress={() => start('Tekrar', missed)} />}
         <Action label="Yeni tur" onPress={() => setGame(undefined)} />
         {game.items.map((q, i) => <View key={q.id} style={s.panel}>
@@ -251,6 +285,8 @@ function Choices({ q, value, reveal, choose }: {
 }
 
 const s = StyleSheet.create({
+  step: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+    gap: 6, paddingVertical: 13, borderRadius: 14, borderWidth: 1, borderColor: p.border },
   page: { width: '100%', maxWidth: 760, alignSelf: 'center', padding: 20, gap: 14, paddingBottom: 60 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' },
   panel: { padding: 20, borderRadius: 22, gap: 14, backgroundColor: p.surface },

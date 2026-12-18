@@ -183,14 +183,3 @@ export const engineering = [
     ['outdated', 'güncelliğini yitirmiş', 'The installation guide is outdated.', 'Kurulum kılavuzu güncelliğini yitirmiş.'],
   ]),
 ];
-
-// The caller shuffles first so equally ranked words have a random order.
-export function selectWords(pool: Question[], history: Record<string, boolean>) {
-  const rank = (q: Question) => history[q.id] === undefined ? 0 : history[q.id] ? 2 : 1;
-  const selected = new Map<string, Question>();
-  for (const word of pool) {
-    const previous = selected.get(word.topic);
-    if (!previous || rank(word) < rank(previous)) selected.set(word.topic, word);
-  }
-  return [...selected.values()];
-}

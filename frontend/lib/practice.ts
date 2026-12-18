@@ -53,4 +53,34 @@ export const english = [
     ['What was kept equal?', 'Both groups studied for an hour ifadesi toplam sürenin aynı olduğunu gösterir.', 'Total study time', 'Number of sessions', 'Final scores', 'Break length'],
     ['Why should the results be interpreted cautiously?', 'Tek bölümden küçük bir örneklem tüm öğrencilere genellemeyi zorlaştırır.', 'The sample was small and narrow.', 'There was no test.', 'The groups studied different lists.', 'The study lasted several years.'],
   ], 'Twenty volunteers from one department learned the same list of words. Both groups studied for an hour in total. One group studied in a single session, while the other used four shorter sessions over four days. A week later, the second group recalled more words.'),
+  ...group('Dil bilgisi', 'gx', [
+    ['The library ___ at eight every weekday.', 'Düzenli bir program için geniş zaman kullanılır. Tekil özne opens alır.', 'opens', 'open', 'opening', 'has open'],
+    ['There ___ two seats left on the bus.', 'Two seats çoğul olduğu için are gerekir.', 'are', 'is', 'has', 'being'],
+    ['You ___ show your student card. It is a university rule.', 'Kural gereği zorunluluk must ile ifade edilir.', 'must', 'might', 'would rather', 'need not'],
+    ['Not until the results arrived ___ the error.', 'Not until ile başlayan cümlede ana cümlenin yardımcı fiili özneden önce gelir.', 'did we notice', 'we noticed', 'we did notice', 'noticed we'],
+  ]),
+  ...group('Akademik kelime', 'vx', [
+    ['I need to ___ a book from the library and return it next week.', 'Borrow ödünç almak, lend ödünç vermek demektir.', 'borrow', 'lend', 'sell', 'donate'],
+    ['The course fee includes lunch. What is covered?', 'Includes, öğle yemeğinin ücrete dahil olduğunu belirtir.', 'A midday meal', 'A textbook', 'A train ticket', 'A room'],
+    ['Check the timetable to see ___ the seminar starts.', 'Timetable derslerin saatlerini gösterir. Zaman sorusu when ile kurulur.', 'when', 'who', 'whose', 'which'],
+    ['The authors acknowledge a limitation. What do they do?', 'Acknowledge bir durumu kabul etmek anlamına gelir.', 'Admit a weakness', 'Deny a problem', 'Withdraw the paper', 'Repeat a trial'],
+  ]),
+  ...group('Bağlaçlar', 'lx', [
+    ['Take a coat ___ it is cold outside.', 'Soğuk hava önerinin sebebidir. Because neden bildirir.', 'because', 'but', 'unless', 'despite'],
+    ['Would you prefer tea ___ coffee?', 'İki seçenek arasında tercih sorarken or kullanılır.', 'or', 'so', 'because', 'yet'],
+    ['Wait here ___ the coordinator arrives. Then you can leave.', 'Until bir eylemin hangi ana kadar süreceğini belirtir.', 'until', 'although', 'whereas', 'despite'],
+    ['The first group studied alone, ___ the second worked in pairs.', 'Whereas iki grubun farklı yöntemlerini karşılaştırır.', 'whereas', 'in spite of', 'because of', 'so as to'],
+    ['The sample was small. ___, the results were statistically significant.', 'Beklenmedik sonucu nevertheless ile bağlarız.', 'Nevertheless', 'Consequently', 'For instance', 'In other words'],
+    ['The grant will be renewed provided that your grades improve. What is required?', 'Provided that bir koşul bildirir. Yenileme notların yükselmesine bağlıdır.', 'Better grades', 'An earlier departure', 'A new supervisor', 'Lower tuition fees'],
+  ]),
+  ...group('Okuma', 'campus', [
+    ['When does the tour start?', 'Turun başlangıç saati on olarak verilmiş.', 'At ten', 'At nine', 'At noon', 'At eleven'],
+    ['Where should students meet?', 'Meet outside ifadesi buluşmanın bina dışında olduğunu gösterir.', 'Outside the library', 'In the cafeteria', 'At the station', 'Inside the library'],
+    ['What should students bring?', 'Bring your student card ifadesi öğrenci kartını getirmeyi ister.', 'A student card', 'A map', 'A laptop', 'A passport'],
+  ], 'Welcome to campus! Our tour starts at ten on Friday. Meet outside the library and bring your student card. The tour ends at noon.'),
+  ...group('Okuma', 'policy', [
+    ['Why might the increase be misleading?', 'Kayıt sayısındaki artış, yeni sayım yöntemiyle de açıklanabilir.', 'The counting method changed.', 'The programme closed.', 'Fees doubled.', 'The survey was anonymous.'],
+    ['What does “these” refer to?', 'These, önceki cümledeki kısa süreli ziyaretlere gönderme yapar.', 'Short visits', 'Previous reports', 'Departments', 'Annual targets'],
+    ['Which comparison would best test the claim?', 'Aynı ölçütü iki yıla uygulamak sayım yönteminden doğan farkı azaltır.', 'Recount both years using one definition.', 'Compare two different countries.', 'Count only this year’s visits.', 'Ask staff to predict next year’s figures.'],
+  ], 'The university reported a rise in student mobility and credited its new grant scheme. Unlike earlier reports, this year’s figures included short visits. Since these accounted for much of the increase, the effect of the grants remains uncertain.'),
 ];
