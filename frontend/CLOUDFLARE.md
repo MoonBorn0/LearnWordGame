@@ -1,6 +1,8 @@
 # Akademi ve Cloudflare Workers
 
-Akademi ekranı `/academy` adresinde açılır. Erasmus bölümü genel İngilizce çalışması içindir. Belirli bir üniversitenin resmî sınavını veya puanlama sistemini temsil etmez. Yazılım mühendisliği bölümü algoritmalar, veritabanı, sistem tasarımı ve kod inceleme konularını kapsar.
+Akademi ekranı `/academy` adresinde açılır. Erasmus bölümü genel İngilizce çalışması içindir. Belirli bir üniversitenin resmî sınavını veya puanlama sistemini temsil etmez.
+
+Mesleki İngilizce bölümünde yazılım ekiplerinin kullandığı 48 kelime ve ifade bulunur. Bir konu seçip karttaki İngilizce cümleyi oku, ardından anlamı ve Türkçe çeviriyi aç. Konu testi ile 12 ifadeyi çalışabilir veya karma teste geçebilirsin. İlerleme sadece tamamladığın testlerde güncellenir.
 
 Her mini deneme dört konudan üçer soru içerir. Süre bitince boşlar dahil tüm cevaplar değerlendirilir. Konu çalışmasında süre yoktur. Konular düğmesiyle turdan erken çıkarsan o tur kaydedilmez. Her soru için son tamamlanan turdaki sonuç saklanır. Konuklar aynı tarayıcı profilinde ortak ilerleme kullanır. Tarayıcı verilerini silmek bu geçmişi kaldırır.
 

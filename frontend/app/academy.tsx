@@ -8,11 +8,11 @@ import { palette as p, typography as t } from '@/constants/theme';
 import { useAuth } from '@/lib/auth-context';
 import { english, type Question } from '@/lib/practice';
 
-import { engineering } from '@/lib/engineering';
+import { engineering, type Word } from '@/lib/engineering';
 
 const tracks = [
   { name: 'Erasmus', bank: english, icon: 'airplane-outline' },
-  { name: 'Yazılım mühendisliği', bank: engineering, icon: 'code-slash-outline' },
+  { name: 'Mesleki İngilizce', bank: engineering, icon: 'code-slash-outline' },
 ] as const;
 type History = Record<string, boolean>;
 type Session = {
@@ -51,12 +51,13 @@ export default function Academy() {
 function Workspace({ storageKey }: { storageKey: string }) {
   const { isAuthenticated } = useAuth();
   const [track, setTrack] = useState(0);
+  const [deck, setDeck] = useState<Word[]>();
   const [history, setHistory] = useState<History>({});
   const [ready, setReady] = useState(false);
   const [error, setError] = useState(false);
   const [game, setGame] = useState<Session>();
   const [now, setNow] = useState(Date.now);
-  const { bank, name } = tracks[track];
+  const { bank } = tracks[track];
   const topics = [...new Set(bank.map(q => q.topic))];
   const wrong = bank.filter(q => history[q.id] === false);
   const correct = bank.filter(q => history[q.id]).length;
@@ -119,14 +120,19 @@ function Workspace({ storageKey }: { storageKey: string }) {
 
   return <SafeAreaView style={{ flex: 1, backgroundColor: p.background }}>
     <Stack.Screen options={{ headerShown: false }} />
-    <ScrollView key={game ? game.done ? 'result' : game.index : 'menu'} contentContainerStyle={s.page}>
+    <ScrollView key={deck ? 'cards' : game ? game.done ? 'result' : game.index : 'menu'} contentContainerStyle={s.page}>
       <View style={s.row}>
         <Text style={[t.label, { color: p.accent }]}>LEARNWORD  /  AKADEMİ</Text>
-        <Action label={game ? 'Konular' : 'Kelime oyunu'} onPress={() => game ? setGame(undefined)
+        <Action label={game || deck ? 'Konular' : 'Kelime oyunu'} onPress={() => deck ? setDeck(undefined) : game ? setGame(undefined)
           : router.replace(isAuthenticated ? '/home' : '/login')} />
       </View>
       {error && <Text style={s.body}>Cihaz kaydına erişilemedi. İlerlemen kaybolabilir.</Text>}
-      {!ready ? <Text style={s.body}>Yükleniyor…</Text> : !game ? <>
+      {!ready ? <Text style={s.body}>Yükleniyor…</Text> : deck ? (
+        <Flashcards words={deck} test={() => {
+          setDeck(undefined);
+          start(deck[0].topic, deck);
+        }} />
+      ) : !game ? <>
         <View style={s.row}>
           {tracks.map((item, i) => <Pressable key={item.name} onPress={() => setTrack(i)}
             accessibilityRole="tab" accessibilityState={{ selected: i === track }}
@@ -136,17 +142,18 @@ function Workspace({ storageKey }: { storageKey: string }) {
           </Pressable>)}
         </View>
         <View style={s.panel}>
-          <Text style={s.title}>{track ? name : 'Erasmus hazırlığı'}</Text>
-          <Text style={s.body}>{track ? 'Teknik mülakat' : 'İngilizce mini deneme'} · Her konudan 3 soru</Text>
-          <Text style={s.label}>{correct} / {bank.length} soru doğru yanıtlandı</Text>
+          <Text style={s.title}>{track ? 'Yazılımcılar için İngilizce' : 'Erasmus hazırlığı'}</Text>
+          <Text style={s.body}>{track ? 'Kartlarla iş hayatında kullanılan ifadeleri öğren. Karma testte her konudan 3 kelime çöz.' : 'İngilizce mini deneme · Her konudan 3 soru'}</Text>
+          <Text style={s.label}>{track ? 'Doğru bildiğin ifadeler' : 'Doğru yanıtlanan sorular'} · {correct} / {bank.length}</Text>
           <View style={s.bar}><View style={{ width: Math.round(correct / bank.length * 100) + '%' as `${number}%`, height: 7, backgroundColor: p.accent }} /></View>
-          <Action primary label={'Denemeye başla  ·  ' + topics.length * 3 + ' dk'} onPress={() => start('Mini deneme', bank, true)} />
+          <Action primary label={(track ? 'Karma kelime testi' : 'Denemeye başla') + '  ·  ' + topics.length * 3 + ' dk'} onPress={() => start(track ? 'Kelime testi' : 'Mini deneme', bank, true)} />
           {!!wrong.length && <Action label={'Yanlış ve boşları tekrarla  ·  ' + wrong.length} onPress={() => start('Tekrar', wrong)} />}
         </View>
-        <Text style={s.heading}>Konu çalışması</Text>
+        <Text style={s.heading}>{track ? 'Kelime kartları' : 'Konu çalışması'}</Text>
         {topics.map(topic => {
           const pool = bank.filter(q => q.topic === topic);
-          return <Pressable accessibilityRole="button" key={topic} onPress={() => start(topic, pool)}
+          return <Pressable accessibilityRole="button" key={topic} onPress={() => track
+            ? setDeck(engineering.filter(word => word.topic === topic)) : start(topic, pool)}
             style={({ pressed }) => [s.row, s.topic, pressed && s.pressed]}>
             <Text style={[s.label, { flex: 1 }]}>{topic}</Text>
             <Text style={s.body}>{pool.filter(q => history[q.id]).length} / {pool.length}</Text>
@@ -187,6 +194,32 @@ function Workspace({ storageKey }: { storageKey: string }) {
       </>}
     </ScrollView>
   </SafeAreaView>;
+}
+
+function Flashcards({ words, test }: { words: Word[]; test: () => void }) {
+  const [index, setIndex] = useState(0);
+  const [revealed, setRevealed] = useState(false);
+  const word = words[index];
+  function move(step: number) {
+    setRevealed(false);
+    setIndex(index + step);
+  }
+  return <>
+    <Text style={s.label}>{word.topic} · {index + 1} / {words.length}</Text>
+    <View style={s.panel}>
+      <Text selectable style={s.title}>{word.term}</Text>
+      <Text selectable style={s.body}>{word.context}</Text>
+      {revealed ? <View style={s.topic}>
+        <Text selectable style={[s.heading, { color: p.accent }]}>{word.choices[0]}</Text>
+        <Text selectable style={s.body}>{word.explanation}</Text>
+      </View> : <Action primary label="Anlamı ve çeviriyi göster" onPress={() => setRevealed(true)} />}
+    </View>
+    <View style={s.row}>
+      {index > 0 && <Action label="Önceki kart" onPress={() => move(-1)} />}
+      {index < words.length - 1 && <Action label="Sonraki kart" onPress={() => move(1)} />}
+    </View>
+    <Action primary={index === words.length - 1} label="Bu kelimelerle test çöz" onPress={test} />
+  </>;
 }
 
 function Feedback({ q }: { q: Question }) {
