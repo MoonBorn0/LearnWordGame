@@ -9,7 +9,7 @@ import { useAuth } from '@/lib/auth-context';
 import { english, type Question } from '@/lib/practice';
 
 import { engineering, type Word } from '@/lib/engineering';
-import { balancedQuiz, curriculum, progress, retainLevels, type History } from '@/lib/levels';
+import { bands, placement, balancedQuiz, curriculum, progress, retainLevels, type History } from '@/lib/levels';
 
 const paths = curriculum(english, engineering);
 
@@ -23,6 +23,7 @@ type Session = {
   answers: (string | null)[];
   index: number;
   deadline?: number;
+  placement?: boolean;
   done?: boolean;
 };
 
@@ -98,8 +99,13 @@ function Workspace({ storageKey }: { storageKey: string }) {
   useEffect(() => {
     if (!game?.done) return;
     const results = Object.fromEntries(game.items.map((q, i) => [q.id, q.choices[0] === game.answers[i]]));
-    setHistory(h => retainLevels(paths, { ...h, ...results }));
-  }, [game]);
+    if (game.placement) {
+      const suggested = placement(game.items.map(q => results[q.id]));
+      setHistory(h => retainLevels(paths, { ...h, ['placement-' + track]: suggested,
+        ...Object.fromEntries(paths[track].slice(0, suggested).map(l => [l.key, true])) }));
+      setChosen(suggested);
+    } else setHistory(h => retainLevels(paths, { ...h, ...results }));
+  }, [game, track]);
 
   useEffect(() => {
     if (!ready || !Object.keys(history).length) return;
@@ -155,19 +161,26 @@ function Workspace({ storageKey }: { storageKey: string }) {
           <Text style={s.heading}>Seviye yolun</Text>
           <Action label={level ? 'Serbest çalışma' : 'Seviyelere dön'} onPress={() => setChosen(level ? -1 : undefined)} />
         </View>
+        <Action label="Seviyemi belirle · 18 soru" onPress={() => {
+          const time = Date.now();
+          setNow(time);
+          const items = levels.flatMap(l => shuffled(l.questions).slice(0, 3));
+          setGame({ placement: true, title: 'Seviye belirleme', items, answers: items.map(() => null),
+            index: 0, deadline: time + 18 * 60000 });
+        }} />
         {level && <View style={s.row}>
           {levels.map((step, i) => <Pressable key={step.key} disabled={!step.unlocked}
-            accessibilityRole="button" accessibilityLabel={'Seviye ' + (i+1) + ' · ' + step.name}
+            accessibilityRole="button" accessibilityLabel={'Seviye ' + bands[i] + ' · ' + step.name}
             accessibilityState={{ disabled: !step.unlocked, selected: index === i }}
             onPress={() => setChosen(i)}
             style={[s.step, index === i && { borderColor: p.accent, backgroundColor: p.accentSoft }]}>
-            <Text style={s.label}>{i+1}</Text>
+            <Text style={s.label}>{bands[i]}</Text>
             <Ionicons size={18} name={step.complete ? 'checkmark-circle' : step.unlocked ? 'play-circle-outline' : 'lock-closed-outline'}
               color={step.unlocked ? p.accent : p.textMuted} />
           </Pressable>)}
         </View>}
         <View style={s.panel}>
-          <Text style={[s.label, { color: p.accent }]}>{level ? 'SEVİYE ' + (index+1) + ' / ' + levels.length : 'SERBEST ÇALIŞMA'}</Text>
+          <Text style={[s.label, { color: p.accent }]}>{level ? bands[index] + '  ·  ' + (index+1) + ' / ' + levels.length : 'SERBEST ÇALIŞMA'}</Text>
           <Text style={s.title}>{level?.name ?? (track ? 'Yazılımcılar için İngilizce' : 'Erasmus hazırlığı')}</Text>
           <Text style={s.body}>{!level ? 'Tüm konular açık. Burada verdiğin yanıtlar da seviyelerine sayılır.'
             : level.complete ? 'Bu seviyeyi tamamladın. Tekrar yaparken kazandığın seviyeyi korursun.'
@@ -193,15 +206,20 @@ function Workspace({ storageKey }: { storageKey: string }) {
       </> : game.done ? <>
         <Text style={s.title}>{game.title} · Sonuç</Text>
         <Text style={s.heading}>{game.items.length - missed.length} doğru  ·  {game.answers.filter(Boolean).length - game.items.length + missed.length} yanlış  ·  {game.answers.filter(a => !a).length} boş</Text>
-        {level && <View style={s.panel}>
-          <Text style={[s.label, { color: p.accent }]}>Seviye {index + 1} · {level.name}</Text>
+        {game.placement && <View style={s.panel}>
+          <Text style={s.heading}>Önerilen başlangıç · {bands[placement(game.items.map((q,i) => q.choices[0] === game.answers[i]))]}</Text>
+          <Text style={s.body}>Her aşamada üç sorudan en az ikisini doğru yanıtladığında bir sonraki aşamaya geçersin. Bu sonuç çalışma önerisidir. Açtığın seviyeler korunur.</Text>
+          <Action primary label="Çalışmaya başla" onPress={() => setGame(undefined)} />
+        </View>}
+        {!game.placement && level && <View style={s.panel}>
+          <Text style={[s.label, { color: p.accent }]}>Seviye {bands[index]} · {level.name}</Text>
           <Text style={s.body}>{level.complete
             ? levels[index + 1] ? 'Seviye tamamlandı. Sonraki seviye açık.' : 'Tebrikler, bu bölümün tüm seviyelerini tamamladın!'
             : 'Hedefe ulaşmak için ' + (level.target - correct) + ' farklı soruyu daha doğru yanıtla.'}</Text>
           {level.complete && levels[index+1] && <Action primary label={'Devam et · ' + levels[index+1].name}
             onPress={() => { setChosen(index+1); setGame(undefined); }} />}
         </View>}
-        {!!missed.length && <Action primary label="Kaçırdıklarımı çöz" onPress={() => start('Tekrar', missed)} />}
+        {!game.placement && !!missed.length && <Action primary label="Kaçırdıklarımı çöz" onPress={() => start('Tekrar', missed)} />}
         <Action label="Yeni tur" onPress={() => setGame(undefined)} />
         {game.items.map((q, i) => <View key={q.id} style={s.panel}>
           <Text style={s.label}>{i+1} · {q.topic}</Text>
@@ -285,7 +303,7 @@ function Choices({ q, value, reveal, choose }: {
 }
 
 const s = StyleSheet.create({
-  step: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+  step: { flex: 1, minWidth: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     gap: 6, paddingVertical: 13, borderRadius: 14, borderWidth: 1, borderColor: p.border },
   page: { width: '100%', maxWidth: 760, alignSelf: 'center', padding: 20, gap: 14, paddingBottom: 60 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' },

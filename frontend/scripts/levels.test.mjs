@@ -2,15 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { english } from '../lib/practice.ts';
 import { engineering } from '../lib/engineering.ts';
-import { balancedQuiz, curriculum, progress, retainLevels } from '../lib/levels.ts';
+import { placement, balancedQuiz, curriculum, progress, retainLevels } from '../lib/levels.ts';
 
 const paths = curriculum(english, engineering);
 for (const [track, bank] of [english, engineering].entries()) {
   const path = paths[track];
-  const size = track ? 36 : 12;
-  const target = track ? 29 : 10;
+  const size = track ? 24 : 12;
+  const target = track ? 20 : 10;
   test('Every question occurs in exactly one level of track ' + track, () => {
-    assert.equal(path.length, 4);
+    assert.equal(path.length, 6);
     const ids = path.flatMap(level => level.questions.map(q => q.id));
     assert.equal(new Set(ids).size, bank.length);
     assert.deepEqual(ids.sort(), bank.map(q => q.id).sort());
@@ -18,7 +18,7 @@ for (const [track, bank] of [english, engineering].entries()) {
       assert.equal(questions.length, size);
       const history = {};
       for (let round = 0; round < size / 12; round++) {
-        const quiz = balancedQuiz(questions, history, track ? 4 : 3);
+        const quiz = balancedQuiz(questions, history, track ? 6 : 3);
         assert.equal(quiz.length, 12);
         for (const q of quiz) {
           assert.equal(history[q.id], undefined);
@@ -47,3 +47,9 @@ for (const [track, bank] of [english, engineering].entries()) {
     assert.ok(progress(path, history).every(step => step.complete));
   });
 }
+
+test('Placement stops at first weak band', () => {
+  assert.equal(placement(Array(18).fill(true)), 5);
+  assert.equal(placement([true, false, true, false, true, false]), 1);
+  assert.equal(placement([]), 0);
+});

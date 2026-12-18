@@ -83,4 +83,38 @@ export const english = [
     ['What does “these” refer to?', 'These, önceki cümledeki kısa süreli ziyaretlere gönderme yapar.', 'Short visits', 'Previous reports', 'Departments', 'Annual targets'],
     ['Which comparison would best test the claim?', 'Aynı ölçütü iki yıla uygulamak sayım yönteminden doğan farkı azaltır.', 'Recount both years using one definition.', 'Compare two different countries.', 'Count only this year’s visits.', 'Ask staff to predict next year’s figures.'],
   ], 'The university reported a rise in student mobility and credited its new grant scheme. Unlike earlier reports, this year’s figures included short visits. Since these accounted for much of the increase, the effect of the grants remains uncertain.'),
+  ...group('Dil bilgisi', 'advG', [
+    ['Had I known about the fee, I ___ sooner.', 'Had I known, if I had known yerine kullanılır. Geçmişteki olası sonuç would have + V3 alır.', 'would have paid', 'will pay', 'had paid', 'would paying'],
+    ['The board insisted that the report ___ revised.', 'Resmî talep bildiren insist sonrasında yalın fiille edilgen yapı kurulur.', 'be', 'being', 'to be', 'has'],
+    ['___ the data twice, she finally submitted the paper.', 'Daha önce tamamlanan eylem için having + V3 gerekir.', 'Having checked', 'To checking', 'Being checked', 'Has checked'],
+    ['Rarely ___ so much evidence been overlooked.', 'Olumsuzluk anlamlı zarf başa geldiğinde yardımcı fiil özneden önce gelir. Evidence sayılamaz.', 'has', 'have', 'does', 'is'],
+    ['Were the grant ___ withdrawn, the project would stall.', 'Varsayımsal devrik koşul were + özne + to be + V3 şeklinde kurulur.', 'to be', 'being', 'been', 'to have'],
+    ['The study, the findings of ___ remain disputed, was replicated.', 'Of which cansız bir öncüle ait bulguları bağlar.', 'which', 'that', 'whom', 'what'],
+  ]),
+  ...group('Akademik kelime', 'advV', [
+    ['The evidence is tentative. How certain is it?', 'Tentative, yeni verilerle değişebilecek geçici bir yargıdır.', 'Provisional', 'Conclusive', 'Fabricated', 'Irrelevant'],
+    ['New records corroborate the claim. They ___ it.', 'Corroborate bağımsız kanıtla desteklemektir.', 'support', 'undermine', 'replace', 'ignore'],
+    ['The authors sought to mitigate bias. What was their aim?', 'Mitigate bir etkinin şiddetini azaltmaktır.', 'Reduce bias', 'Measure cost', 'Reinforce bias', 'Hide data'],
+    ['The finding is at odds with previous work. It ___ it.', 'At odds with bir sonuçla çelişmek demektir.', 'contradicts', 'confirms', 'duplicates', 'summarises'],
+    ['Her caveat concerned the sample size. What did she express?', 'Caveat bir sonucun nasıl yorumlanması gerektiğine dair çekincedir.', 'A qualification', 'An endorsement', 'An obligation', 'A prediction'],
+    ['The distinction is negligible. How should we interpret it?', 'Negligible, dikkate alınmayacak kadar küçük anlamındadır.', 'Too small to matter', 'Impossible to observe', 'Central to the argument', 'Likely to increase'],
+  ]),
+  ...group('Bağlaçlar', 'advL', [
+    ['___ the evidence is limited, a cautious conclusion is justified.', 'Given that gerekçe sunan bir cümleyi başlatır.', 'Given that', 'Despite', 'Owing to', 'In spite of'],
+    ['The method is cheap. ___, it is easy to reproduce.', 'Moreover aynı yönde ek gerekçe sunar.', 'Moreover', 'Conversely', 'Nonetheless', 'Otherwise'],
+    ['___ the cost, the scheme has few drawbacks.', 'Apart from bir istisnayı işaret eder.', 'Apart from', 'Even if', 'Unless', 'Whereas'],
+    ['The data were anonymised lest participants ___ identified.', 'Lest istenmeyen sonucu önlemeyi belirtir, yalın be ile kullanılabilir.', 'be', 'are being', 'to be', 'being'],
+    ['The policy is effective only insofar as it is enforced. What limits its effect?', 'Insofar as, uygulandığı ölçüde anlamı taşır.', 'The extent of enforcement', 'Its publication date', 'Its popularity', 'Its length'],
+    ['The claim is plausible, albeit unproven. What does albeit signal?', 'Albeit, kabul edilen bir sınırlamayı although gibi ifade eder.', 'Concession', 'Cause', 'Sequence', 'Purpose'],
+  ]),
+  ...group('Okuma', 'advR', [
+    ['What does the headline fail to distinguish?', 'Başvurmak ve programı tamamlamak farklı sonuçlardır.', 'Interest and completion', 'Fees and grants', 'Local and foreign staff', 'Two course formats'],
+    ['Which figure is missing?', 'İlk yılı bitirenlere dair sayı verilmemiştir.', 'How many finished year one', 'The increase in applications', 'The number of places', 'The year of the reform'],
+    ['Which conclusion is defensible?', 'Talep artmış olsa da kalıcılık hakkında veri yok.', 'Demand rose but retention is unknown.', 'Every applicant enrolled.', 'Dropout fell.', 'Capacity doubled.'],
+  ], 'After a 2024 reform, applications rose by 30% while places remained fixed at 200. A headline hailed the reform as a cure for dropout. Yet the report stops at admission, offering no follow-up on students at the end of their first year.'),
+  ...group('Okuma', 'crit', [
+    ['What assumption underpins the committee’s verdict?', 'Komite ödünç alma sayısını kullanımın tamamıyla eş tutuyor.', 'Loans adequately represent library use.', 'All books are free.', 'Opening hours stayed fixed.', 'Students prefer print.'],
+    ['Why mention the seminars?', 'Seminerler kayıtlarda görünmeyen kullanıma örnektir.', 'To expose a blind spot in the metric', 'To argue for higher fees', 'To dispute attendance records', 'To explain falling enrolment'],
+    ['Which evidence would most directly test the verdict?', 'Tüm kullanım türlerini iki dönem için karşılaştırmak gerekir.', 'Comparable visits and digital usage across both periods', 'A list of new books', 'Last year’s electricity bill', 'A single student’s preference'],
+  ], 'The committee inferred dwindling use of the library from a dip in loans. Its ledger, meticulous though it was, recorded neither access to the new digital collection nor the seminars now held in former stack rooms. A quieter circulation desk might, paradoxically, coexist with a busier library.'),
 ];
