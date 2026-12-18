@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { palette as p, typography as t } from '@/constants/theme';
 import { bands, progress, type History, type curriculum } from '@/lib/levels';
+import { achievements } from '@/lib/achievements';
 import { dueItems } from '@/lib/review';
 
 type Props = {
@@ -13,12 +14,16 @@ type Props = {
 };
 
 export default function Dashboard({ paths, history, now, open, activities }: Props) {
+  const { xp, week, streak, badges } = achievements(history, now);
   const runs = Object.entries(history).filter(([key]) => key.startsWith('run:'));
   const today = new Date(now).toDateString();
   const count = runs.filter(([key]) => new Date(+key.slice(4)).toDateString() === today)
     .reduce((sum, [,value]) => sum + Number(String(value).split('/')[1]), 0);
   return <>
-    <Text style={s.title}>Bugünkü planın</Text>
+    <View style={s.row}>
+      <Text style={s.title}>Bugünkü planın</Text>
+      <Text style={s.label}>{xp} XP  ·  {streak} günlük seri</Text>
+    </View>
     <View style={s.card}>
       <Text style={s.label}>{count >= 12 ? 'Günlük hedef tamamlandı' : 'Günlük hedef'} · {count} / 12 soru</Text>
       <View style={s.bar}><View style={{ height: 6, backgroundColor: p.accent, width: Math.min(100, count/12*100) + '%' as `${number}%` }} /></View>
@@ -51,10 +56,30 @@ export default function Dashboard({ paths, history, now, open, activities }: Pro
       <Text style={s.label}>{item.label}  →</Text>
       <Text style={s.body}>{item.detail}</Text>
     </Pressable>)}
+    <View style={s.card}>
+      <Text style={s.title}>Son 7 gün</Text>
+      <View style={s.row}>
+        {week.map((sessions,i) => {
+          const date = new Date(now);
+          date.setDate(date.getDate() + i - 6);
+          return <View key={i} style={{ flex:1, gap:4, alignItems:'center' }}>
+            <Text style={s.label}>{sessions}</Text>
+            <View style={{height: 42, justifyContent:'flex-end',width:'75%'}}>
+              <View style={{ borderRadius:5, height:Math.max(3,42*sessions/Math.max(...week,1)), backgroundColor:sessions?p.accent:p.border }} />
+            </View>
+            <Text style={s.body}>{['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'][date.getDay()]}</Text>
+          </View>;
+        })}
+      </View>
+      <Text style={s.body}>Günlük tamamlanan tur sayısı · Her doğruya 5 XP, puanlı etkinlik başına en fazla 20 XP.</Text>
+      <Text style={s.title}>Rozetler</Text>
+      {badges.map(([earned,title]) => <Text key={title} style={earned ? s.label : s.body}>{earned ? '✓' : '○'}  {title}</Text>)}
+    </View>
   </>;
 }
 
 const s=StyleSheet.create({
+  row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:6},
   card:{backgroundColor:p.surface, padding:18, gap:10, borderRadius:20},
   label:{...t.label,color:p.accent}, body:{...t.body,color:p.textMuted},title:{...t.title,color:p.text},
   primary:{backgroundColor:p.accent,padding:13,borderRadius:12,alignItems:'center'},
