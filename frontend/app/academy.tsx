@@ -15,7 +15,12 @@ import { record, dueItems } from '@/lib/review';
 
 import { getCloudFeatures, syncProgress, createSyncCode } from '@/lib/sync';
 
+import Exam from '@/components/academy/Exam';
 import Dashboard from '@/components/academy/Dashboard';
+
+const labs = [
+  { id: 'exam', label: 'Erasmus denemesi', detail: '30 dakika · 20 soru ve yazma çalışması', Screen: Exam },
+];
 
 const paths = curriculum(english, engineering);
 
@@ -59,6 +64,7 @@ export default function Academy() {
 
 function Workspace({ storageKey }: { storageKey: string }) {
   const { isAuthenticated } = useAuth();
+  const [lab, setLab] = useState<typeof labs[number]>();
   const [home, setHome] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [features, setFeatures] = useState({ sync: false, ai: false });
@@ -69,6 +75,11 @@ function Workspace({ storageKey }: { storageKey: string }) {
   const [chosen, setChosen] = useState<number>();
   const [deck, setDeck] = useState<Word[]>();
   const [history, setHistory] = useState<History>({});
+  const onScore = React.useCallback((score: number) => {
+    if (!lab) return;
+    const key = 'score:' + lab.id + ':' + Date.now();
+    setHistory(h => ({ ...h, [key]: score }));
+  }, [lab]);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState(false);
   const [game, setGame] = useState<Session>();
@@ -158,14 +169,14 @@ function Workspace({ storageKey }: { storageKey: string }) {
 
   return <SafeAreaView style={{ flex: 1, backgroundColor: p.background }}>
     <Stack.Screen options={{ headerShown: false }} />
-    <ScrollView key={syncing ? 'sync' : home ? 'home' : deck ? 'cards' : game ? game.done ? 'result' : game.index : 'menu'} contentContainerStyle={s.page}>
+    <ScrollView key={lab ? lab.id : syncing ? 'sync' : home ? 'home' : deck ? 'cards' : game ? game.done ? 'result' : game.index : 'menu'} contentContainerStyle={s.page}>
       <View style={s.row}>
         <Text style={[t.label, { color: p.accent }]}>LEARNWORD  /  AKADEMİ</Text>
-        <Action label={syncing ? 'Geri' : game || deck ? 'Konular' : home ? 'Kelime oyunu' : 'Planım'} onPress={() => syncing ? setSyncing(false) : deck ? setDeck(undefined) : game ? setGame(undefined)
+        <Action label={lab ? "Planım" : syncing ? 'Geri' : game || deck ? 'Konular' : home ? 'Kelime oyunu' : 'Planım'} onPress={() => lab ? setLab(undefined) : syncing ? setSyncing(false) : deck ? setDeck(undefined) : game ? setGame(undefined)
           : !home ? setHome(true) : router.replace(isAuthenticated ? '/home' : '/login')} />
       </View>
       {error && <Text style={s.body}>Cihaz kaydına erişilemedi. İlerlemen kaybolabilir.</Text>}
-      {!ready ? <Text style={s.body}>Yükleniyor…</Text> : syncing ? (
+      {!ready ? <Text style={s.body}>Yükleniyor…</Text> : lab ? <lab.Screen onScore={onScore} /> : syncing ? (
         <CloudPanel history={history} save={data => setHistory(current => retainLevels(paths, { ...current, ...data }))} />
       ) : home ? (
         <Dashboard paths={paths} history={history} now={clock} open={(i, mode) => {
@@ -182,6 +193,11 @@ function Workspace({ storageKey }: { storageKey: string }) {
             }
           }
         }} activities={[
+          ...labs.map(item => {
+            const scores = Object.entries(history).filter(([key]) => key.startsWith('score:' + item.id + ':')).sort();
+            const recent = scores.slice(-3).map(([,value]) => value + '/100').join(' → ');
+            return { label: item.label, detail: item.detail + (recent ? '\nSon sonuçlar · ' + recent : ''), action: () => setLab(item) };
+          }),
           { label: 'Seviye belirleme', detail: 'Çalışma alanını seç ve 18 soruyla başlangıcını bul.', action: () => { setHome(false); setChosen(undefined); } },
           ...(features.sync ? [{ label: 'Cihazları eşitle', detail: 'Özel kodunla ilerlemeni aktar.', action: () => setSyncing(true) }] : []),
         ]} />
