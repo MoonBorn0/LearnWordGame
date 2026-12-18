@@ -1,5 +1,11 @@
 # Cihazlar arası eşitleme
 
+## Yerel deneme
+
+Cloudflare hesabı açmadan denemek için frontend dizininde `npm run preview:d1` çalıştır. Bu komut yalnızca yerel geliştirme veritabanına şema uygular. Aynı bilgisayarda iki ayrı tarayıcı profiliyle http://127.0.0.1:8791/academy adresini açıp aynı kodla eşitleyebilirsin. İlk cihazda kod oluşturup kaydet, ilerlemeyi eşitle ve ikinci cihazda kodu gir. Yerel kayıt tarayıcı adresine bağlı olduğu için önceki bir portta yapılan çalışmalar otomatik görünmez. Gerçek cihazlar arası aktarım için aşağıdaki dağıtım gerekir.
+
+## Bulut kurulumu
+
 Varsayılan `npm run deploy:cloud` yerel kayıtla çalışır. D1 kullanmak için frontend dizininde, oturum açtığın Cloudflare hesabında bir kez `npx wrangler d1 create academy-progress` çalıştır. Var olan veritabanın varsa doğrudan onun kimliğini kullan. [D1 komutları](https://developers.cloudflare.com/d1/wrangler-commands/)
 
 PowerShell'de çıkan gerçek kimliği gir. İlk dağıtımda ve sonraki güncellemelerde aşağıdaki akışı kullan.

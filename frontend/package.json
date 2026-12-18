@@ -5,6 +5,8 @@
   "scripts": {
     "start": "expo start",
     "build:cloud": "node scripts/cloud-build.cjs",
+    "preview:d1": "npm run build:cloud && node worker/configure.mjs --local && wrangler d1 migrations apply DB --local --config .wrangler/local.json && wrangler dev --local --config .wrangler/local.json --port 8791",
+    "test:academy": "node --test scripts/*.test.mjs worker/*.test.mjs",
     "preview:cloud": "npm run build:cloud && wrangler dev",
     "deploy:cloud": "npm run build:cloud && wrangler deploy",
     "reset-project": "node ./scripts/reset-project.js",
