@@ -20,10 +20,10 @@ const erasmus = [
 ];
 
 const professional = [
-  ['Kod ve arayüz', 'Programlama ve kod okuma', 'Arayüz ve kullanıcı deneyimi', 'Dosyalar ve klasörler'],
-  ['Günlük iş akışı', 'Toplantı ve yazışmalar', 'Dokümantasyon ve sürümler', 'Hesap ve kullanıcı desteği'],
-  ['Ekip içinde geliştirme', 'Ekip ve proje yönetimi', 'Git ve kod inceleme', 'Çevik ekip çalışması'],
-  ['Veri ve ağ', 'Veritabanı ve SQL', 'Ağ ve veri aktarımı', 'İzleme ve olay yönetimi'],
+  ['Kod ve arayüz', 'Programlama ve kod okuma', 'Arayüz ve kullanıcı deneyimi', 'Dosyalar ve klasörler', 'Yazılım kurulumu ve kullanımı'],
+  ['Günlük iş akışı', 'Toplantı ve yazışmalar', 'Dokümantasyon ve sürümler', 'Hesap ve kullanıcı desteği', 'Web ve veri işleme'],
+  ['Ekip içinde geliştirme', 'Ekip ve proje yönetimi', 'Git ve kod inceleme', 'Çevik ekip çalışması', 'Güvenlik ve veri koruma'],
+  ['Veri ve ağ', 'Veritabanı ve SQL', 'Ağ ve veri aktarımı', 'İzleme ve olay yönetimi', 'Sistem ve donanım'],
   ['Üretim sorunları', 'Hata ayıklama ve test', 'API ve canlı ortam', 'Dağıtık sistemler'],
   ['Mimari ve operasyon', 'Bulut ve DevOps', 'Mimari ve tasarım', 'Teknik karar ve müzakere'],
 ];

@@ -2,13 +2,13 @@
 
 Akademi ekranı `/academy` adresinde açılır. Erasmus bölümü genel İngilizce çalışması içindir. Belirli bir üniversitenin resmî sınavını veya puanlama sistemini temsil etmez.
 
-Mesleki İngilizce bölümünde 18 konuda 216 kelime ve ifade bulunur. Bir konu seçip karttaki İngilizce cümleyi oku, ardından anlamı ve Türkçe çeviriyi aç. Konu testi ile 12 ifadeyi çalışabilir veya karma teste geçebilirsin. Serbest karma test 12 farklı konudan birer ifade seçer. Her konuda önce denenmemiş, sonra yanlış veya boş bırakılmış ifadeler gelir. İlerleme sadece tamamladığın testlerde güncellenir.
+Mesleki İngilizce bölümünde 22 konuda 264 kelime ve ifade bulunur. Bir konu seçip karttaki İngilizce cümleyi oku, ardından anlamı ve Türkçe çeviriyi aç. Konu testi ile 12 ifadeyi çalışabilir veya karma teste geçebilirsin. Serbest karma test 12 farklı konudan birer ifade seçer. Her konuda önce denenmemiş, sonra yanlış veya boş bırakılmış ifadeler gelir. İlerleme sadece tamamladığın testlerde güncellenir.
 
 Erasmus mini denemesi dört konudan üçer soru içerir. Süre bitince boşlar dahil tüm cevaplar değerlendirilir. Konu çalışmasında süre yoktur. Konular düğmesiyle turdan erken çıkarsan o tur kaydedilmez. Her soru için son tamamlanan turdaki sonuç saklanır. Konuklar aynı tarayıcı profilinde ortak ilerleme kullanır. Tarayıcı verilerini silmek bu geçmişi kaldırır.
 
 ## Seviye ilerlemesi
 
-İki bölümde birbirinden bağımsız altışar çalışma aşaması vardır (A1, A2, B1, B2, C1, C2). 18 soruluk başlangıç testinde her aşamadan üç soru gelir. En az iki doğruya ulaşamadığın ilk aşama önerilir. Başarılan önceki aşamalar açılır. Daha önce açılmış aşamalar korunur. Her seviyede son yanıtı doğru olan farklı sorular sayılır. En az %80 başarıyla bir sonraki seviye açılır. Erasmus için 12 soruda 10, mesleki İngilizce için 36 ifadede 29 doğru gerekir. Seviye testi 12 dakika ve 12 sorudur. Mesleki İngilizcede her turda üç konudan dörder ifade gelir. Konu testleri ve serbest çalışma da hedefe sayılır. Tamamlanan seviyeler tekrar sırasında kapanmaz. Bunlar uygulama içi aşamalardır, resmî dil yeterliği ölçmez.
+İki bölümde birbirinden bağımsız altışar çalışma aşaması vardır (A1, A2, B1, B2, C1, C2). 18 soruluk başlangıç testinde her aşamadan üç soru gelir. En az iki doğruya ulaşamadığın ilk aşama önerilir. Başarılan önceki aşamalar açılır. Daha önce açılmış aşamalar korunur. Her seviyede son yanıtı doğru olan farklı sorular sayılır. En az %80 başarıyla bir sonraki seviye açılır. Erasmus için 12 soruda 10 doğru gerekir. Mesleki İngilizcede 1-4. seviyeler 48 ifadeden 39, 5-6. seviyeler 36 ifadeden 29 doğru gerektirir. Seviye testi 12 dakika ve 12 sorudur. Mesleki İngilizcede ilk dört seviyede 4 konunun her birinden üçer, son iki seviyede 3 konunun her birinden dörder ifade gelir. Konu testleri ve serbest çalışma da hedefe sayılır. Tamamlanan seviyeler tekrar sırasında kapanmaz. Bunlar uygulama içi aşamalardır, resmî dil yeterliği ölçmez.
 
 ## Günlük çalışma
 
