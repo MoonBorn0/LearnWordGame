@@ -12,5 +12,7 @@ export default function IndexScreen() {
     return <ScreenContainer withBackgroundDecor={false} />;
   }
 
+  if (process.env.EXPO_PUBLIC_CLOUD) return <Redirect href="/academy" />;
+
   return <Redirect href={isAuthenticated ? '/(app)/home' : '/(auth)/login'} />;
 }

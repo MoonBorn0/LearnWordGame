@@ -55,6 +55,7 @@ export default function HomeScreen() {
         </Pressable>
       </View>
 
+      <AppButton label="Akademi" icon="school-outline" onPress={() => router.push('/academy')} />
       <AnimatedCard>
       <SurfaceCard style={styles.hero} accent="primary">
         {isLoading ? (
