@@ -23,6 +23,7 @@ test('teacher forwards only the learner message, supports both response formats'
     env.AI = { run: (model, input) => {
       assert.equal(input.messages.length, 2);
       assert.deepEqual(input.messages[1], { role: 'user', content: 'Hi' });
+      assert.equal(input.chat_template_kwargs.enable_thinking, false);
       return output;
     } };
     assert.deepEqual(await (await ask(' Hi ', env)).json(), { answer: 'Hello' });
